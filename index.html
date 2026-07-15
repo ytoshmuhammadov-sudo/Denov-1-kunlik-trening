@@ -814,10 +814,10 @@
   <div class="final-form-title" id="form">Hali ham savollaringiz qoldimi?</div>
   <div class="final-form-desc">Kurs haqida savollaringiz qolgan bo'lsa, hoziroq quyidagi formani to'ldirib ro'yxatdan o'ting! Operatorlarimiz siz bilan bog'lanib, batafsil ma'lumot berishadi.</div>
 
-  <form id="regForm" onsubmit="alert('Yuborildi! Rahmat, tez orada siz bilan bog\'lanamiz.'); return false;">
-    <input class="form-field" type="text" placeholder="Ismingizni yozing" required>
-    <input class="form-field" type="tel" placeholder="+998 00-000-0000" required>
-    <select class="form-field" required>
+  <form id="regForm">
+    <input class="form-field" type="text" id="ismInput" placeholder="Ismingizni yozing" required>
+    <input class="form-field" type="tel" id="telefonInput" placeholder="+998 00-000-0000" required>
+    <select class="form-field" id="hududInput" required>
       <option value="" disabled selected>Hududingiz</option>
       <option>Denov tumani</option>
       <option>Surxondaryo (boshqa tuman)</option>
@@ -825,11 +825,13 @@
     </select>
     <input class="form-field" type="text" id="tarifDisplay" placeholder="Tarifni yuqoridan tanlang" readonly>
     <input type="hidden" id="tarifHidden" name="tarif" value="">
-    <button class="submit-btn" type="submit">Yuborish</button>
+    <button class="submit-btn" type="submit" id="submitBtn">Yuborish</button>
   </form>
 
   <script>
   (function() {
+    var GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwSOnSwmRUMP0q_sJDSW5of8Lb4h3COYkTmYc8oeMlCiDz7rzXMQDxjhmYvz08Cls6V-w/exec';
+
     var tarifDisplay = document.getElementById('tarifDisplay');
     var tarifHidden = document.getElementById('tarifHidden');
     document.querySelectorAll('.tarif-btn').forEach(function(btn) {
@@ -837,6 +839,39 @@
         var tarif = btn.getAttribute('data-tarif');
         tarifDisplay.value = tarif;
         tarifHidden.value = tarif;
+      });
+    });
+
+    var form = document.getElementById('regForm');
+    var submitBtn = document.getElementById('submitBtn');
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Yuborilmoqda...';
+
+      var payload = {
+        ism: document.getElementById('ismInput').value,
+        telefon: document.getElementById('telefonInput').value,
+        hudud: document.getElementById('hududInput').value,
+        tarif: tarifHidden.value
+      };
+
+      fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      }).then(function() {
+        alert('Yuborildi! Rahmat, tez orada siz bilan bog\'lanamiz.');
+        form.reset();
+        tarifDisplay.value = '';
+        tarifHidden.value = '';
+      }).catch(function() {
+        alert('Xatolik yuz berdi. Iltimos, qayta urinib ko\'ring yoki bizga to\'g\'ridan-to\'g\'ri murojaat qiling.');
+      }).finally(function() {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Yuborish';
       });
     });
   })();
